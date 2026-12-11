@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-11T15:58:51.302Z",
+  "url": "http://localhost:5173/?q=museum",
+  "tool": "axe-core",
+  "violations": [],
+  "passes": 33,
+  "incomplete": 2
+}

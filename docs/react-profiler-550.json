@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-11T15:59:00.411Z",
+  "activities": 552,
+  "samples": [
+    {
+      "id": "ItineraryBoard",
+      "phase": "mount",
+      "actualDuration": 3.799999998882413,
+      "baseDuration": 3,
+      "startTime": 386.7000000011176,
+      "commitTime": 390.7000000011176
+    },
+    {
+      "id": "ItineraryBoard",
+      "phase": "update",
+      "actualDuration": 18.90000000037253,
+      "baseDuration": 14.799999995157123,
+      "startTime": 11073.5,
+      "commitTime": 11092.700000001118
+    },
+    {
+      "id": "ItineraryBoard",
+      "phase": "update",
+      "actualDuration": 0.2000000011175871,
+      "baseDuration": 14.49999999627471,
+      "startTime": 21505.599999999627,
+      "commitTime": 21505.900000000373
+    }
+  ]
+}
