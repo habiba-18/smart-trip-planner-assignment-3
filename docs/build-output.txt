@@ -1,20 +1,13 @@
-> smart-trip-planner@1.0.0 lint
-> eslint .
-
 > smart-trip-planner@1.0.0 build
-> vite build --outDir C:\Users\habib\Documents\Codex\2026-12-11\new-chat\work\smart-trip-build
+> vite build
 
 vite v8.4.2 building client environment for production...
-transforming...
 ✓ 34 modules transformed.
-
-(!) outDir is outside the project root; it will not be emptied.
-rendering chunks...
 computing gzip size...
-index.html                                0.36 kB │ gzip:  0.26 kB
-assets/index-BsArv99I.css                12.08 kB │ gzip:  3.85 kB
-assets/ConflictModal-B_cbNsX1.js           1.24 kB │ gzip:  0.51 kB
-assets/ActivityDetailModal-B5unTqAq.js     2.21 kB │ gzip:  0.97 kB
-assets/index-bdloEgg-.js                 241.38 kB │ gzip: 75.86 kB
+dist/index.html                                0.36 kB │ gzip:  0.26 kB
+dist/assets/index-BLS8Zy4m.css                12.94 kB │ gzip:  4.15 kB
+dist/assets/ConflictModal-B0McOi2I.js          1.24 kB │ gzip:  0.51 kB
+dist/assets/ActivityDetailModal-CskEMc9X.js    2.21 kB │ gzip:  0.97 kB
+dist/assets/index-VgipOp8v.js                242.10 kB │ gzip: 76.12 kB
 
-✓ built in 461ms
+✓ built in 447ms
