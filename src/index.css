@@ -26,7 +26,7 @@ h1, h2 { font-family: 'Playfair Display', Georgia, serif; color: var(--ink); }
 h1 { margin: 0; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; letter-spacing: -.035em; }
 .top .muted { margin: 9px 0 0; font-size: 15px; }
 .muted { color: var(--muted); }
-.panel, .toolbar, .day, .card, .modal { background: var(--white); border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow); }
+.panel, .toolbar, .day, .card, .modal { @apply rounded-[17px] border border-[#e3e7df] bg-[#fffefa] shadow-[0_12px_34px_rgba(44,63,52,0.07)]; }
 .panel { padding: 18px 20px; }
 .stats .panel { min-height: 130px; }
 .stats .panel b { color: var(--ink); font-size: 14px; }
@@ -37,12 +37,12 @@ h1 { margin: 0; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; letter-spa
 .stats .panel:last-child p { margin-bottom: 0; }
 .app > p[aria-live="polite"] { font-size: 13px; }
 .toolbar .field:first-child { flex: 1 1 250px; }
-.field { width: auto; min-height: 42px; padding: 10px 12px; color: var(--ink); background: #fff; border: 1px solid #dce3dc; border-radius: 10px; }
+.field { @apply min-h-[42px] rounded-[10px] border border-[#dce3dc] bg-white px-3 py-2.5 text-[#23342f]; width: auto; }
 textarea.field { min-height: 96px; resize: vertical; }
-.btn { min-height: 40px; padding: 9px 14px; color: var(--ink); background: #fffefa; border: 1px solid #dce3dc; border-radius: 10px; font-size: 13px; font-weight: 600; }
-.btn:hover { transform: translateY(-1px); background: #f1f5f0; border-color: #c2d1c6; }
-.btn.primary { padding: 12px 18px; color: white; background: var(--green); border-color: var(--green); box-shadow: 0 7px 16px #245b4925; }
-.btn.primary:hover { background: var(--green-dark); }
+.btn { @apply min-h-10 rounded-[10px] border border-[#dce3dc] bg-[#fffefa] px-[14px] py-[9px] text-[13px] font-semibold text-[#23342f]; transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.btn:hover { @apply -translate-y-px border-[#c2d1c6] bg-[#f1f5f0]; }
+.btn.primary { @apply border-[#245b49] bg-[#245b49] px-[18px] py-3 text-white shadow-[0_7px_16px_#245b4925]; }
+.btn.primary:hover { @apply bg-[#194535]; }
 .btn.danger { color: #a34d3f; }
 .day { min-height: 220px; padding: 17px; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
 .day:hover { border-color: #d0dbd1; }
@@ -91,6 +91,7 @@ textarea.field { min-height: 96px; resize: vertical; }
   .top .btn { width: 100%; }
   .toolbar > * { flex: 1 1 100%; }
 }
+
 
 
 
