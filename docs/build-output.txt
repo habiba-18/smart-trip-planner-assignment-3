@@ -5,9 +5,9 @@ vite v8.4.2 building client environment for production...
 ✓ 34 modules transformed.
 computing gzip size...
 dist/index.html                                0.36 kB │ gzip:  0.26 kB
-dist/assets/index-BLS8Zy4m.css                12.94 kB │ gzip:  4.15 kB
-dist/assets/ConflictModal-B0McOi2I.js          1.24 kB │ gzip:  0.51 kB
-dist/assets/ActivityDetailModal-CskEMc9X.js    2.21 kB │ gzip:  0.97 kB
-dist/assets/index-VgipOp8v.js                242.10 kB │ gzip: 76.12 kB
+dist/assets/index-BtntYcDY.css                15.66 kB │ gzip:  4.49 kB
+dist/assets/ConflictModal-BUNE3EXD.js           1.24 kB │ gzip:  0.51 kB
+dist/assets/ActivityDetailModal-B7grHCKx.js     2.21 kB │ gzip:  0.97 kB
+dist/assets/index-6cTS6G0V.js                 242.11 kB │ gzip: 76.14 kB
 
-✓ built in 447ms
+✓ built in 708ms
