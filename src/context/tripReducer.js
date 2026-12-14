@@ -58,106 +58,138 @@ export const initial = {
   queue: [],
   hydrated: false,
 };
-function changeEntity(present, item, value) {
-  if (item.kind === "trip") return { ...present, trip: value };
-  const key = item.kind === "day" ? "days" : "activities";
-  const list = present[key].filter((x) => x.id !== item.entity.id);
-  if (value && !value.deleted) list.push(value);
-  return { ...present, [key]: list };
+// Updates or removes one trip, day, or activity in the saved trip data.
+function changeEntity(tripData, mutation, updatedEntity) {
+  if (mutation.kind === "trip") {
+    return { ...tripData, trip: updatedEntity };
+  }
+
+  const collectionName = mutation.kind === "day" ? "days" : "activities";
+  const remainingItems = tripData[collectionName].filter(
+    (item) => item.id !== mutation.entity.id,
+  );
+
+  if (updatedEntity && !updatedEntity.deleted) {
+    remainingItems.push(updatedEntity);
+  }
+
+  return { ...tripData, [collectionName]: remainingItems };
 }
-export function reducer(s, a) {
-  switch (a.type) {
+// Keeps the trip data, undo history, and server sync queue in one place.
+export function reducer(state, action) {
+  switch (action.type) {
     case "HYDRATE":
       return {
-        ...s,
-        present: a.payload.present || seed,
-        queue: a.payload.queue || [],
+        ...state,
+        present: action.payload.present || seed,
+        queue: action.payload.queue || [],
         hydrated: true,
       };
     case "MUTATE":
       return {
-        ...s,
-        past: [...s.past, s.present].slice(-50),
+        ...state,
+        past: [...state.past, state.present].slice(-50),
         future: [],
-        present: { ...s.present, ...a.patch },
-        queue: a.item
-          ? [...s.queue.filter((x) => x.id !== a.item.id), a.item]
-          : s.queue,
+        present: { ...state.present, ...action.patch },
+        queue: action.item
+          ? [
+              ...state.queue.filter((item) => item.id !== action.item.id),
+              action.item,
+            ]
+          : state.queue,
       };
     case "UNDO":
-      return s.past.length
+      return state.past.length
         ? {
-            ...s,
-            present: s.past.at(-1),
-            past: s.past.slice(0, -1),
-            future: [s.present, ...s.future],
+            ...state,
+            present: state.past.at(-1),
+            past: state.past.slice(0, -1),
+            future: [state.present, ...state.future],
           }
-        : s;
+        : state;
     case "REDO":
-      return s.future.length
+      return state.future.length
         ? {
-            ...s,
-            present: s.future[0],
-            past: [...s.past, s.present],
-            future: s.future.slice(1),
+            ...state,
+            present: state.future[0],
+            past: [...state.past, state.present],
+            future: state.future.slice(1),
           }
-        : s;
+        : state;
     case "ACK": {
-      const item = s.queue.find((x) => x.id === a.id);
-      if (!item) return s;
-      let present = s.present;
-      if (item.kind === "trip") {
-        if (present.trip.version === item.entity.version)
-          present = {
-            ...present,
-            trip: { ...present.trip, version: a.version },
+      const mutation = state.queue.find((item) => item.id === action.id);
+      if (!mutation) return state;
+
+      let tripData = state.present;
+      if (mutation.kind === "trip") {
+        if (tripData.trip.version === mutation.entity.version) {
+          tripData = {
+            ...tripData,
+            trip: { ...tripData.trip, version: action.version },
           };
+        }
       } else {
-        const key = item.kind === "day" ? "days" : "activities";
-        const sentVersion = a.entity?.version || item.entity.version;
-        present = {
-          ...present,
-          [key]: present[key].map((x) =>
-            x.id === item.entity.id && x.version === sentVersion
-              ? { ...x, version: a.version }
-              : x,
+        const collectionName = mutation.kind === "day" ? "days" : "activities";
+        const sentVersion = action.entity?.version || mutation.entity.version;
+        tripData = {
+          ...tripData,
+          [collectionName]: tripData[collectionName].map((item) =>
+            item.id === mutation.entity.id && item.version === sentVersion
+              ? { ...item, version: action.version }
+              : item,
           ),
         };
       }
-      return { ...s, present, queue: s.queue.filter((x) => x.id !== a.id) };
+      return {
+        ...state,
+        present: tripData,
+        queue: state.queue.filter((item) => item.id !== action.id),
+      };
     }
     case "SYNCED":
-      return { ...s, queue: s.queue.filter((x) => x.id !== a.id) };
-    case "ROLLBACK": {
-      const item = s.queue.find((x) => x.id === a.id);
-      if (!item) return s;
-      const key = item.kind === "day" ? "days" : "activities";
-      const current =
-        item.kind === "trip"
-          ? s.present.trip
-          : s.present[key].find((x) => x.id === item.entity.id);
-      if (
-        item.kind !== "trip" &&
-        current &&
-        current.version !== item.entity.version
-      )
-        return { ...s, queue: s.queue.filter((x) => x.id !== item.id) };
       return {
-        ...s,
-        present: changeEntity(s.present, item, item.previous),
-        queue: s.queue.filter((x) => x.id !== item.id),
+        ...state,
+        queue: state.queue.filter((item) => item.id !== action.id),
+      };
+    case "ROLLBACK": {
+      const mutation = state.queue.find((item) => item.id === action.id);
+      if (!mutation) return state;
+
+      const collectionName = mutation.kind === "day" ? "days" : "activities";
+      const currentEntity =
+        mutation.kind === "trip"
+          ? state.present.trip
+          : state.present[collectionName].find(
+              (item) => item.id === mutation.entity.id,
+            );
+      if (
+        mutation.kind !== "trip" &&
+        currentEntity &&
+        currentEntity.version !== mutation.entity.version
+      ) {
+        return {
+          ...state,
+          queue: state.queue.filter((item) => item.id !== mutation.id),
+        };
+      }
+
+      return {
+        ...state,
+        present: changeEntity(state.present, mutation, mutation.previous),
+        queue: state.queue.filter((item) => item.id !== mutation.id),
       };
     }
     case "RESOLVE_SERVER": {
-      const item = s.queue.find((x) => x.id === a.id);
-      if (!item) return s;
+      const mutation = state.queue.find((item) => item.id === action.id);
+      if (!mutation) return state;
+
       return {
-        ...s,
-        present: changeEntity(s.present, item, a.entity),
-        queue: s.queue.filter((x) => x.id !== a.id),
+        ...state,
+        present: changeEntity(state.present, mutation, action.entity),
+        queue: state.queue.filter((item) => item.id !== action.id),
       };
     }
     default:
-      return s;
+      return state;
   }
 }

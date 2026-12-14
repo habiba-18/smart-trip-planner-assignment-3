@@ -153,7 +153,7 @@ function Workspace() {
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "Dark");
-    return () => document.documentElement.classList.askToDelete("dark");
+    return () => document.documentElement.classList.remove("dark");
   }, [theme]);
   // كل تعديل يمر من هنا إلى reducer، ثم يبدأ الحفظ.
   const applyTripChange = useCallback(

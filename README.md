@@ -17,6 +17,19 @@ Click **Load 550 sample activities** in the toolbar. The sample activities are a
 
 ## Architecture & engineering trade-offs
 
+### خريطة سريعة لفهم الكود
+
+- `src/App.jsx`: يربط أجزاء الشاشة معًا ويحتوي أوامر المستخدم مثل إضافة يوم أو نشاط.
+- `src/context/TripProvider.jsx`: يشارك بيانات الرحلة بين أجزاء الواجهة ويحفظها في المتصفح.
+- `src/context/tripReducer.js`: يطبق التعديلات، والتراجع/الإعادة، ومزامنة التغييرات.
+- `src/components/`: كل ملف هنا مسؤول عن جزء صغير من الشاشة أو نافذة.
+- `src/services/`: حفظ البيانات وإرسال التعديلات.
+- `src/mocks/`: خادم تجريبي محلي يحاكي نجاح وفشل الاتصال أثناء التطوير.
+- `src/utils/`: دوال مساعدة مثل حساب التكلفة والوقت، وحصر تركيز لوحة المفاتيح داخل النوافذ.
+- `src/index.css`: شكل الصفحة والألوان والتنسيق المتجاوب.
+
+لفهم مسار تعديل نشاط: ابدئي من `ActivityDetailModal.jsx` (الفورم)، ثم `saveActivity` في `App.jsx`، ثم `reducer` في `tripReducer.js`، وأخيرًا `api.js` لإرسال التعديل. التغيير يظهر فورًا، وبعدها تتم مزامنته مع الخادم التجريبي.
+
 `App.jsx` is the workspace coordinator. It reads shared data from `TripProvider`, derives filtered totals, and connects user actions to reducer events. `TripProvider` wraps `useReducer` in Context and hydrates the trip plus its pending queue from localStorage. The reducer owns trip data changes, undo/redo snapshots, acknowledgements, conflict choices, and failed-write rollback. Components keep only temporary concerns in `useState`, such as the open dialog, filter inputs, drag highlight, theme, and display currency. Day totals, tag options, and matches are derived with `useMemo`; `ActivityCard` uses `React.memo`; activity and conflict dialogs are loaded with `React.lazy`.
 
 Search and category filters initialize from URL query parameters and are written back as the user changes them. Browser back/forward navigation restores those controls. The URL never stores itinerary content. A local edit updates the reducer immediately, stores a versioned mutation with its previous value, then posts it through the fetch wrapper. A simulated 500 removes the failed queue entry and restores that entity only if a newer edit has not replaced it. Pending work is saved separately, retried on the `online` event, and polled every 45 seconds. A simulated 409 pauses the queue and opens a field comparison; the user can resend their draft using the server version or replace it with the server entity. The mock server is not a real multi-user backend, so collaboration is represented by version conflicts rather than accounts or live multi-user presence.
