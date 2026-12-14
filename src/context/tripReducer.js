@@ -58,7 +58,6 @@ export const initial = {
   queue: [],
   hydrated: false,
 };
-// Updates or removes one trip, day, or activity in the saved trip data.
 function changeEntity(tripData, mutation, updatedEntity) {
   if (mutation.kind === "trip") {
     return { ...tripData, trip: updatedEntity };
@@ -75,7 +74,6 @@ function changeEntity(tripData, mutation, updatedEntity) {
 
   return { ...tripData, [collectionName]: remainingItems };
 }
-// Keeps the trip data, undo history, and server sync queue in one place.
 export function reducer(state, action) {
   switch (action.type) {
     case "HYDRATE":

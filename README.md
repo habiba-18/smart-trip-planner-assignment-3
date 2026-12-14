@@ -17,18 +17,18 @@ Click **Load 550 sample activities** in the toolbar. The sample activities are a
 
 ## Architecture & engineering trade-offs
 
-### خريطة سريعة لفهم الكود
+### Code map
 
-- `src/App.jsx`: يربط أجزاء الشاشة معًا ويحتوي أوامر المستخدم مثل إضافة يوم أو نشاط.
-- `src/context/TripProvider.jsx`: يشارك بيانات الرحلة بين أجزاء الواجهة ويحفظها في المتصفح.
-- `src/context/tripReducer.js`: يطبق التعديلات، والتراجع/الإعادة، ومزامنة التغييرات.
-- `src/components/`: كل ملف هنا مسؤول عن جزء صغير من الشاشة أو نافذة.
-- `src/services/`: حفظ البيانات وإرسال التعديلات.
-- `src/mocks/`: خادم تجريبي محلي يحاكي نجاح وفشل الاتصال أثناء التطوير.
-- `src/utils/`: دوال مساعدة مثل حساب التكلفة والوقت، وحصر تركيز لوحة المفاتيح داخل النوافذ.
-- `src/index.css`: شكل الصفحة والألوان والتنسيق المتجاوب.
+- `src/App.jsx` connects the screen and handles user actions.
+- `src/context/TripProvider.jsx` shares trip data and loads it from browser storage.
+- `src/context/tripReducer.js` applies trip changes and manages undo, redo, and sync results.
+- `src/components/` contains the screen sections and dialogs.
+- `src/services/` stores data and sends changes.
+- `src/mocks/` simulates the API during development.
+- `src/utils/` contains shared helpers for formatting, filtering, and keyboard focus.
+- `src/index.css` contains page styles and responsive layouts.
 
-لفهم مسار تعديل نشاط: ابدئي من `ActivityDetailModal.jsx` (الفورم)، ثم `saveActivity` في `App.jsx`، ثم `reducer` في `tripReducer.js`، وأخيرًا `api.js` لإرسال التعديل. التغيير يظهر فورًا، وبعدها تتم مزامنته مع الخادم التجريبي.
+To follow an activity edit, start in `ActivityDetailModal.jsx`, then follow `saveActivity` in `App.jsx`, the reducer in `tripReducer.js`, and finally `api.js`, which sends the change. The interface updates first, then syncs with the mock server.
 
 `App.jsx` is the workspace coordinator. It reads shared data from `TripProvider`, derives filtered totals, and connects user actions to reducer events. `TripProvider` wraps `useReducer` in Context and hydrates the trip plus its pending queue from localStorage. The reducer owns trip data changes, undo/redo snapshots, acknowledgements, conflict choices, and failed-write rollback. Components keep only temporary concerns in `useState`, such as the open dialog, filter inputs, drag highlight, theme, and display currency. Day totals, tag options, and matches are derived with `useMemo`; `ActivityCard` uses `React.memo`; activity and conflict dialogs are loaded with `React.lazy`.
 

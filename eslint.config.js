@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import react from "eslint-plugin-react";
 import a11y from "eslint-plugin-jsx-a11y";
 export default [
-  { ignores: ["dist/**"] },
+  { ignores: ["dist/**", "public/mockServiceWorker.js"] },
   js.configs.recommended,
   {
     files: ["**/*.{js,jsx}"],

@@ -32,7 +32,7 @@ export default function ActivityDetailModal({
           e.preventDefault();
           if (!form.title.trim() || form.duration < 0 || form.cost < 0) {
             setError(
-              "اكتبي عنوانًا صحيحًا وتأكدي أن المدة والتكلفة صفر أو أكثر.",
+              "Enter a valid title and make sure duration and cost are zero or greater.",
             );
             return;
           }

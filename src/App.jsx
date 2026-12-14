@@ -22,12 +22,10 @@ const ActivityDetailModal = lazy(
 );
 const ConflictModal = lazy(() => import("./components/ConflictModal.jsx"));
 function Workspace() {
-  // بيانات الرحلة المشتركة تأتي من Context و useReducer.
   const { state, dispatch } = useTrip();
   const tripData = state.present;
   const latestDataRef = useRef(tripData);
   latestDataRef.current = tripData;
-  // البحث والتصنيف محفوظان في الرابط، وباقي الاختيارات تخص شكل الشاشة.
   const [query, setQuery] = useState(
     () => new URLSearchParams(location.search).get("q") || "",
   );
@@ -63,7 +61,6 @@ function Workspace() {
     window.clearTimeout(showToast.timer);
     showToast.timer = window.setTimeout(() => setToast(""), 3500);
   }, []);
-  // حساب الإجمالي وتجميع الأنشطة حسب اليوم للعرض.
   const allTags = useMemo(
     () => [...new Set(tripData.activities.flatMap((a) => a.tags))],
     [tripData.activities],
@@ -84,7 +81,6 @@ function Workspace() {
       ),
     [tripData.activities, tripData.days],
   );
-  // الواجهة تتحدث فورًا؛ هنا نحفظ التغيير ونرجعه إذا فشل الخادم.
   const saveChangeToServer = useCallback(
     async (item) => {
       if (inFlight.current.has(item.id)) return;
@@ -99,7 +95,7 @@ function Workspace() {
           return false;
         }
         dispatch({ type: "ROLLBACK", id: item.id });
-        showToast("تعذر الحفظ؛ أعدنا آخر تغيير.");
+        showToast("Save failed. The latest change was reverted.");
         return false;
       } finally {
         inFlight.current.delete(item.id);
@@ -155,7 +151,6 @@ function Workspace() {
     document.documentElement.classList.toggle("dark", theme === "Dark");
     return () => document.documentElement.classList.remove("dark");
   }, [theme]);
-  // كل تعديل يمر من هنا إلى reducer، ثم يبدأ الحفظ.
   const applyTripChange = useCallback(
     (kind, entity, patch, previous = null) => {
       const item = {
@@ -168,11 +163,10 @@ function Workspace() {
       };
       dispatch({ type: "MUTATE", patch, item });
       if (navigator.onLine) saveChangeToServer(item);
-      else showToast("تم الحفظ على الجهاز؛ ستتم المزامنة عند عودة الاتصال.");
+      else showToast("Saved on this device. Changes will sync when you are online.");
     },
     [dispatch, saveChangeToServer, showToast],
   );
-  // وظائف التعامل مع الأيام والأنشطة.
   const budgetUpdate = useCallback(
     (v) => {
       const trip = latestDataRef.current.trip,
@@ -282,7 +276,6 @@ function Workspace() {
     },
     [applyTripChange],
   );
-  // نقل النشاط بين الأيام وإعادة ترتيبه بالسحب.
   const moveActivityToDay = useCallback(
     (e, dayId) => {
       const activities = latestDataRef.current.activities,
@@ -305,7 +298,7 @@ function Workspace() {
         { activities: activities.map((x) => (x.id === id ? entity : x)) },
         a,
       );
-      showToast("تم نقل النشاط");
+      showToast("Activity moved.");
     },
     [applyTripChange, showToast],
   );
@@ -337,7 +330,7 @@ function Workspace() {
         { activities: activities.map((x) => replacements.get(x.id) || x) },
         moved,
       );
-      showToast("تم ترتيب النشاط");
+      showToast("Activity reordered.");
     },
     [applyTripChange, showToast],
   );
@@ -365,11 +358,10 @@ function Workspace() {
         { activities: activities.map((x) => ordered.get(x.id) || x) },
         activity,
       );
-      showToast(`ترتيب ${activity.title}: ${to + 1} من ${list.length}`);
+      showToast(`${activity.title} moved to position ${to + 1} of ${list.length}.`);
     },
     [applyTripChange, showToast],
   );
-  // أدوات التطوير: بيانات تجريبية، فحص الإتاحة، وتصدير القياسات.
   const addSampleActivities = () => {
     const current = latestDataRef.current,
       categories = ["Food", "Transit", "Sightseeing", "Hotel"];
@@ -389,7 +381,7 @@ function Workspace() {
       type: "MUTATE",
       patch: { activities: [...current.activities, ...samples] },
     });
-    showToast("أُضيفت 550 نشاطًا تجريبيًا");
+    showToast("Added 550 sample activities.");
   };
   const runAxeAudit = async () => {
     if (!import.meta.env.DEV) return;
@@ -447,7 +439,6 @@ function Workspace() {
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
-  // اختيار نسخة التغيير عند حدوث تعارض مع الخادم.
   const keepLocalVersion = async () => {
     const { item, server } = conflict;
     const entity = {
@@ -459,7 +450,7 @@ function Workspace() {
       dispatch({ type: "ACK", id: item.id, version: result.version, entity });
       setConflict(null);
     } catch {
-      showToast("ما زال هناك تعارض؛ جرّبي مرة أخرى بعد المزامنة.");
+      showToast("The conflict remains. Try again after syncing.");
     }
   };
   const useServerVersion = () => {
@@ -469,7 +460,7 @@ function Workspace() {
       entity: conflict.server,
     });
     setConflict(null);
-    showToast("تم استخدام نسخة الخادم");
+    showToast("Server version applied.");
   };
   useEffect(() => {
     const key = (e) => {
