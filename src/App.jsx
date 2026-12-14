@@ -1,5 +1,4 @@
 import {
-  Profiler,
   useCallback,
   useEffect,
   useMemo,
@@ -39,23 +38,8 @@ function Workspace() {
   const [conflict, setConflict] = useState(null);
   const [pendingDelete, setDelete] = useState(null);
   const [online, setOnline] = useState(navigator.onLine);
-  const [auditSummary, setAuditSummary] = useState("");
   const inFlight = useRef(new Set());
   const flushRef = useRef(() => {});
-  const recordProfilerRender = useCallback(
-    (id, phase, actualDuration, baseDuration, startTime, commitTime) => {
-      if (!import.meta.env.DEV) return;
-      (window.__smartTripProfiler ||= []).push({
-        id,
-        phase,
-        actualDuration,
-        baseDuration,
-        startTime,
-        commitTime,
-      });
-    },
-    [],
-  );
   const showToast = useCallback((message) => {
     setToast(message);
     window.clearTimeout(showToast.timer);
@@ -383,62 +367,6 @@ function Workspace() {
     });
     showToast("Added 550 sample activities.");
   };
-  const runAxeAudit = async () => {
-    if (!import.meta.env.DEV) return;
-    try {
-      const { default: axe } = await import("axe-core");
-      const results = await axe.run(document);
-      const report = {
-        date: new Date().toISOString(),
-        url: location.href,
-        tool: "axe-core",
-        violations: results.violations.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          description: v.description,
-          help: v.help,
-          nodes: v.nodes.map((n) => ({
-            target: n.target,
-            summary: n.failureSummary,
-          })),
-        })),
-        passes: results.passes.length,
-        incomplete: results.incomplete.length,
-      };
-      window.__smartTripAxeReport = report;
-      const serious = report.violations.filter((v) =>
-        ["critical", "serious"].includes(v.impact),
-      ).length;
-      setAuditSummary(
-        `axe-core: ${serious} critical/serious, ${report.violations.length} total violations, ${report.passes} passing rules.`,
-      );
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(
-        new Blob([JSON.stringify(report, null, 2)], {
-          type: "application/json",
-        }),
-      );
-      link.download = "axe-audit-report.json";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    } catch (error) {
-      setAuditSummary(`Audit failed: ${error.message}`);
-    }
-  };
-  const downloadProfilerReport = () => {
-    const report = {
-      date: new Date().toISOString(),
-      activities: latestDataRef.current.activities.length,
-      samples: window.__smartTripProfiler || [],
-    };
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
-    );
-    link.download = "react-profiler-550.json";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  };
   const keepLocalVersion = async () => {
     const { item, server } = conflict;
     const entity = {
@@ -530,35 +458,26 @@ function Workspace() {
         onUndo={() => dispatch({ type: "UNDO" })}
         onRedo={() => dispatch({ type: "REDO" })}
         onSeed={addSampleActivities}
-        onAudit={runAxeAudit}
-        onExportProfiler={downloadProfilerReport}
       />
-      {auditSummary && (
-        <p role="status" aria-live="polite">
-          {auditSummary}
-        </p>
-      )}
       <p className="muted" aria-live="polite">
         Trip total: {currency(total, currencyCode)} ·{" "}
         {tripData.activities.filter((a) => matches(a, query, tags)).length}{" "}
         matching activities
       </p>
-      <Profiler id="ItineraryBoard" onRender={recordProfilerRender}>
-        <ItineraryBoard
-          days={tripData.days.filter((d) => !d.archived)}
-          activitiesByDay={byDay}
-          query={query}
-          tags={tags}
-          currencyCode={currencyCode}
-          onRename={renameDay}
-          onArchive={archiveDay}
-          onDrop={moveActivityToDay}
-          onDropOnCard={reorderActivityOnCard}
-          onEdit={openActivityEditor}
-          onDelete={askToDelete}
-          onMove={moveActivityWithKeyboard}
-        />
-      </Profiler>
+      <ItineraryBoard
+        days={tripData.days.filter((d) => !d.archived)}
+        activitiesByDay={byDay}
+        query={query}
+        tags={tags}
+        currencyCode={currencyCode}
+        onRename={renameDay}
+        onArchive={archiveDay}
+        onDrop={moveActivityToDay}
+        onDropOnCard={reorderActivityOnCard}
+        onEdit={openActivityEditor}
+        onDelete={askToDelete}
+        onMove={moveActivityWithKeyboard}
+      />
       {tripData.days.every((d) => d.archived) && (
         <p>No days yet. Add a day to start planning.</p>
       )}

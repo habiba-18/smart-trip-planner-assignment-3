@@ -8,8 +8,6 @@ export default function Toolbar({
   onUndo,
   onRedo,
   onSeed,
-  onAudit,
-  onExportProfiler,
 }) {
   return (
     <div className="toolbar my-5 flex flex-wrap items-center gap-[10px] p-[13px] max-[460px]:items-stretch">
@@ -43,16 +41,6 @@ export default function Toolbar({
       <button className="btn" onClick={onSeed}>
         Load 550 sample activities
       </button>
-      {import.meta.env.DEV && (
-        <>
-          <button className="btn" onClick={onAudit}>
-            Run axe audit
-          </button>
-          <button className="btn" onClick={onExportProfiler}>
-            Download Profiler data
-          </button>
-        </>
-      )}
     </div>
   );
 }
